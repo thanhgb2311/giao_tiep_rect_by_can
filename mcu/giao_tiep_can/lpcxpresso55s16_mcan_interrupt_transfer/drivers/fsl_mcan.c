@@ -473,8 +473,8 @@ void MCAN_GetDefaultConfig(mcan_config_t *config)
     (void)memset(config, 0, sizeof(*config));
 
     /* Initialize MCAN Module config struct with default value. */
-    config->baudRateA         = 500000U;
-    config->baudRateD         = 1000000U;
+    config->baudRateA         = 125000U;
+    config->baudRateD         = 125000U;
     config->enableCanfdNormal = false;
     config->enableCanfdSwitch = false;
     config->enableLoopBackInt = false;

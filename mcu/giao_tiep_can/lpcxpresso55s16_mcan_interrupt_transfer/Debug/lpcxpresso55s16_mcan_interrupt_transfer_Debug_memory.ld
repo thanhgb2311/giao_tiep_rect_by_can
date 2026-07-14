@@ -6,7 +6,7 @@
  * Generated linker script file for LPC55S16
  * Created from memory.ldt by FMCreateLinkMemory
  * Using Freemarker v2.3.30
- * MCUXpresso IDE v25.6 [Build 136] [2025-06-27] on Jul 7, 2026, 2:31:54 PM
+ * MCUXpresso IDE v25.6 [Build 136] [2025-06-27] on Jul 13, 2026, 5:56:42 PM
  */
 
 MEMORY

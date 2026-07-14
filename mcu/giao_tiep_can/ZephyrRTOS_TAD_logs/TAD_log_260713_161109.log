@@ -1,0 +1,10 @@
+"Task Aware Debugger for GDB" version 25.6.0 (202506250844)
+Copyright 2016-2025 NXP
+==================================
+16:10:58.591 INFO: [ZephyrRTOS] .config file could not be read [D:\code\codeluutam\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\Debug\.config (The system cannot find the file specified)]
+16:10:58.591 INFO: [TadModel] DSF session ID 8 has started.
+16:11:03.122 INFO: [TadState] TAD state changed: DEBUG_STARTED -> DEBUG_INIT_0 (RESUMED, USER_REQUEST)
+16:11:03.154 INFO: [TadState] TAD state changed: DEBUG_INIT_0 -> DEBUG_INIT_1 (SUSPENDED, SIGNAL)
+16:11:04.506 INFO: [TadState] TAD state changed: DEBUG_INIT_1 -> DEBUG_SUSPENDED (RESUMED, USER_REQUEST)
+16:11:04.595 INFO: [TadState] TAD state changed: DEBUG_SUSPENDED -> DEBUG_SUSPENDED (SUSPENDED, BREAKPOINT)
+16:11:09.519 INFO: [TadModel] DSF session ID 8 has ended.

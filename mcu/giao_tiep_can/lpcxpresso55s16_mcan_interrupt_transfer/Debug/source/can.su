@@ -1,2 +1,4 @@
-../source/can.c:244:6:Send_can	72	static
-../source/can.c:288:6:data_process	16	static
+../source/can.c:104:6:memcpy32	24	static
+../source/can.c:111:6:memcpy16	24	static
+../source/can.c:256:6:Send_can	72	static
+../source/can.c:300:6:data_process	16	static

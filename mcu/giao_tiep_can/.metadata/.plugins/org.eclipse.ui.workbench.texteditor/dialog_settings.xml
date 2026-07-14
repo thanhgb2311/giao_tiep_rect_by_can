@@ -6,19 +6,29 @@
 		<item key="wholeword" value="false"/>
 		<item key="incremental" value="false"/>
 		<item key="isRegEx" value="false"/>
-		<item key="selection" value="Send_can"/>
+		<item key="selection" value="EXT_FILTER_OFS"/>
 		<list key="findhistory">
+			<item value="EXT_FILTER_OFS"/>
+			<item value="DEMO_USART_IRQHandler"/>
+			<item value="EnableIRQ"/>
+			<item value="USART_EnableInterrupts(DEMO_USART, kUSART_RxLevelInterruptEnable | kUSART_RxErrorInterruptEnable);"/>
+			<item value="rect."/>
+			<item value="rect"/>
+			<item value="DC_max_output_voltage"/>
+			<item value="PRINTF"/>
+			<item value="R_"/>
 			<item value="send_can"/>
 			<item value="rtos"/>
 			<item value="can_send"/>
 			<item value="MCAN_TransferCreateHandle"/>
 		</list>
 		<list key="replacehistory">
+			<item value=""/>
 		</list>
 	</section>
 	<section name="org.eclipse.ui.texteditor.FindReplaceDialog_dialogBounds">
-		<item key="DIALOG_X_ORIGIN" value="716"/>
-		<item key="DIALOG_Y_ORIGIN" value="167"/>
+		<item key="DIALOG_X_ORIGIN" value="1346"/>
+		<item key="DIALOG_Y_ORIGIN" value="143"/>
 		<item key="DIALOG_WIDTH" value="511"/>
 		<item key="DIALOG_HEIGHT" value="523"/>
 		<item key="DIALOG_FONT_NAME" value="1|Segoe UI|9.0|0|WINDOWS|1|-18|0|0|0|400|0|0|0|1|0|0|0|0|Segoe UI"/>

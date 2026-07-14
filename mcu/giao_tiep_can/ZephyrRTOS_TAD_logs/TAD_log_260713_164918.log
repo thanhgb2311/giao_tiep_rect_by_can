@@ -1,0 +1,6 @@
+"Task Aware Debugger for GDB" version 25.6.0 (202506250844)
+Copyright 2016-2025 NXP
+==================================
+16:49:16.575 INFO: [ZephyrRTOS] .config file could not be read [D:\code\codeluutam\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\Debug\.config (The system cannot find the file specified)]
+16:49:16.575 INFO: [TadModel] DSF session ID 11 has started.
+16:49:18.985 INFO: [TadModel] DSF session ID 11 has ended.

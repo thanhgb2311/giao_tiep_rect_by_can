@@ -14,6 +14,7 @@
 #include "stdlib.h"
 #include "can.h"
 #include "rect.h"
+#include "fsl_usart.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -39,7 +40,8 @@
 #define TX_BUFFER_OFS 0x20U
 #endif
 #define MSG_RAM_SIZE (TX_BUFFER_OFS + 8 + CAN_DATASIZE)
-#define SW_TIMER_PERIOD_MS (10000 / portTICK_PERIOD_MS)
+#define SW_TIMER_PERIOD_MS (500 / portTICK_PERIOD_MS)
+#define DEMO_RING_BUFFER_SIZE 16
 
 #define MAX_QUEUE_LENGTH 8
 
@@ -109,7 +111,9 @@ mcan_buffer_transfer_t txXfer;
 mcan_fifo_transfer_t rxXfer;
 uint32_t txIdentifier;
 uint32_t rxIdentifier;
-
+uint8_t demoRingBuffer[DEMO_RING_BUFFER_SIZE];
+volatile uint16_t txIndex; /* Index of the data to send out. */
+volatile uint16_t rxIndex;
 
 
 #ifndef MSG_RAM_BASE
@@ -148,26 +152,45 @@ mcan_config_t mcanConfig;
   uint8_t node_type;
   uint8_t numMessage = 0;
   uint8_t cnt        = 0;
+
+  TimerHandle_t SwTimerHandle = NULL;
+  TimerHandle_t SwTimerHandle1 = NULL;
   static void SwTimerCallback(TimerHandle_t xTimer);
+static void SwTimerCallback_send_uart(TimerHandle_t xTimer);
 static void mcan_callback(CAN_Type *base, mcan_handle_t *handle, status_t status, uint32_t result, void *userData)
 {
     switch (status)
     {
         case kStatus_MCAN_RxFifo0Idle:
         {
-            rxComplete = true;
              memset(rx_data, 0, sizeof(uint8_t) * CAN_DATASIZE);
-//           if(rxFrame.id&(0x01<<26))
-//           {
-//        	   break;
-//           }
+         	uint32_t can_id;
+         	can_id=rxFrame.id;
+           if(((can_id >> 26) & 0x3F) == 0x01)
+           {
+               rxComplete = true;
+        	   break;
+           }
+           else if(((can_id >> 16) & 0x3F) == 0x24)
+           {
+        	    USART_WriteByte(DEMO_USART,'a' );
+
+           }
+           else
+           {
              memcpy(rx_data, rxFrame.data, rxFrame.size);
             data_process(rx_data);
+           }
+            rxComplete = true;
+
         }
         break;
 
         case kStatus_MCAN_TxIdle:
         {
+            rxFrame.size = CAN_DATASIZE;
+            rxXfer.frame = &rxFrame;
+            MCAN_TransferReceiveFifoNonBlocking(EXAMPLE_MCAN, 0, &mcanHandle, &rxXfer);
             txComplete = true;
         }
         break;
@@ -177,26 +200,67 @@ static void mcan_callback(CAN_Type *base, mcan_handle_t *handle, status_t status
     }
 }
 
+void DEMO_USART_IRQHandler(void)
+{
+    uint8_t data[8];
+
+    /* If new data arrived. */
+    if ((kUSART_RxFifoNotEmptyFlag | kUSART_RxError) & USART_GetStatusFlags(DEMO_USART))
+    {
+       USART_ReadBlocking(DEMO_USART,data,8);
+    }
+    if(data[0]==0xFF){
+    	xTimerStop(SwTimerHandle1, 0);
+    	xTimerStop(SwTimerHandle, 0);
+
+    }
+    else if(data[1]==0xFF){
+    	xTimerStart(SwTimerHandle1, 0);
+    	xTimerStart(SwTimerHandle, 0);
+
+    }
+    else
+    {
+    rect_id id;
+	    		    id.err=0;
+	    		    id.device=0x0B;
+	    		    id.cmd=0x24;
+	    		    id.da=0x00;
+	    		    id.sa=0xF0;
+        Send_can(&mcanHandle,data,id);
+    }
+    SDK_ISR_EXIT_BARRIER;
+}
 /*!
  * @brief Main function
  */
+rect_info rect;
+
 int main(void)
 {
 
-    TimerHandle_t SwTimerHandle = NULL;
+
+        usart_config_t config;
 
     /* Initialize board hardware. */
     BOARD_InitHardware();
-
+    USART_GetDefaultConfig(&config);
+    config.baudRate_Bps = BOARD_DEBUG_UART_BAUDRATE;
+    config.enableTx     = true;
+    config.enableRx     = true;
+    USART_Init(DEMO_USART, &config, DEMO_USART_CLK_FREQ);
+    NVIC_SetPriority(DEMO_USART_IRQn,0);
+USART_EnableInterrupts(DEMO_USART, kUSART_RxLevelInterruptEnable | kUSART_RxErrorInterruptEnable);
+    EnableIRQ(DEMO_USART_IRQn);
     /* Get MCAN module default Configuration. */
     /*
-     * mcanConfig.baudRate               = 500000U;
-     * mcanConfig.baudRateFD             = 2000000U;
+     * mcanConfig.baudRate               = 125000U;
+     * mcanConfig.baudRateFD             = 125000U;
      * mcanConfig.enableCanfdNormal      = false;
      * mcanConfig.enableCanfdSwitch      = false;
      * mcanConfig.enableLoopBackInt      = false;
      * mcanConfig.enableLoopBackExt      = false;
-     * mcanConfig.enableBusMon           = false;
+     * mcanConfig.enableBusMon           = false;S
      */
     MCAN_GetDefaultConfig(&mcanConfig);
 #if (defined(USE_CANFD) && USE_CANFD)
@@ -215,7 +279,6 @@ int main(void)
     }
     else
     {
-        PRINTF("No found Improved Timing Configuration. Just used default configuration\r\n\r\n");
     }
 #else
     if (MCAN_CalculateImprovedTimingValues(mcanConfig.baudRateA, MCAN_CLK_FREQ, &timing_config))
@@ -225,7 +288,6 @@ int main(void)
     }
     else
     {
-        PRINTF("No found Improved Timing Configuration. Just used default configuration\r\n\r\n");
     }
 #endif
 #endif
@@ -271,7 +333,6 @@ int main(void)
     memset((void *)msgRam, 0, MSG_RAM_SIZE * sizeof(uint8_t));
     if (kStatus_Success != MCAN_SetMessageRamConfig(EXAMPLE_MCAN, &memoryConfig))
     {
-        PRINTF("MCAN Message RAM configuration failed, please check parameters!\r\n");
         return -1;
     }
 
@@ -307,56 +368,103 @@ int main(void)
       if (xTaskCreate(task_send_cmd, "TASK_SEND_CMD", configMINIMAL_STACK_SIZE + 166, NULL, tskIDLE_PRIORITY + 2, NULL) !=
         pdPASS)
     {
-        PRINTF("Task creation failed!.\r\n");
         while (1)
             ;
     }
 
 
             /* Init board hardware. */
-            BOARD_InitHardware();
-            SystemCoreClockUpdate();
+            // BOARD_InitHardware();
+            // SystemCoreClockUpdate();
             /* Create the software timer. */
           SwTimerHandle = xTimerCreate("SwTimer",          /* Text name. */
                                        SW_TIMER_PERIOD_MS, /* Timer period. */
                                        pdTRUE,             /* Enable auto reload. */
                                        0,                  /* ID is not used. */
                                        SwTimerCallback);   /* The callback function. */
-            /* Start timer. */
+        SwTimerHandle1 = xTimerCreate("SwTimer1",          /* Text name. */
+                                       SW_TIMER_PERIOD_MS*2, /* Timer period. */
+                                       pdTRUE,             /* Enable auto reload. */
+                                       0,                  /* ID is not used. */
+                                       SwTimerCallback_send_uart);   /* The callback function. */
+//            /* Start timer. */
            xTimerStart(SwTimerHandle, 0);
-           /* Start scheduling. */
+           xTimerStart(SwTimerHandle1, 0);
+//
+//           /* Start scheduling. */
            vTaskStartScheduler();
            for (;;)
                ;
     while (1)
     {
+    	        /* Send data only when USART TX register is empty and ring buffer has data to send out. */
+    	        while ((kUSART_TxFifoNotFullFlag & USART_GetStatusFlags(DEMO_USART)) && (rxIndex != txIndex))
+    	        {
+    	            USART_WriteByte(DEMO_USART, demoRingBuffer[txIndex]);
+    	            txIndex++;
+    	            txIndex %= DEMO_RING_BUFFER_SIZE;
+    	        }
 
-    		    // Send_can(&mcanHandle,tx_data,id,0x11,0x02);
-    	    //     rxFrame.size = CAN_DATASIZE;
-    	    //     rxXfer.frame = &rxFrame;
-    	    //     MCAN_TransferReceiveFifoNonBlocking(EXAMPLE_MCAN, 0, &mcanHandle, &rxXfer);
-
-    	    //     while (!rxComplete)
-    	    //               {
-    	    //               }
-    	    //               rxComplete = false;
-    	    //   memcpy(&tx_data[4], &R_System_DC_side_Total_Current, sizeof(uint32_t));
-    	    //  Send_can(&mcanHandle,tx_data,id,0x11,0x02);
 //    	     SDK_DelayAtLeastUs(10000000,CLOCK_GetFreq(kCLOCK_CoreSysClk));
-//           rxFrame.size = CAN_DATASIZE;
-//           rxXfer.frame = &rxFrame;
-//           MCAN_TransferReceiveFifoNonBlocking(EXAMPLE_MCAN, 0, &mcanHandle, &rxXfer);
-//           while (!rxComplete)
-//           {
-//           }
-//           rxComplete = false;
-    }
+
+}
+}
+
+static void SwTimerCallback_send_uart(TimerHandle_t xTimer)
+{   
+//        memset(&rect, 0, sizeof(rect));
+ 	rect.header=23112003;
+      rect.System_DC_side_Voltag = R_System_DC_side_Voltag;
+ 	 rect.System_DC_side_Total_Current = R_System_DC_side_Total_Current;
+ 	 rect.System_Power_module_number = R_System_Power_module_number;
+ 	 rect.Power_module_DC_side_Voltage = R_Power_module_DC_side_Voltage;
+ 	 rect.Power_module_DC_side_current = R_Power_module_DC_side_current;
+ 	 rect.AC_AB_line_Voltage = R_AC_AB_line_Voltage;
+ 	 rect.AC_BC_line_Voltage = R_AC_BC_line_Voltage;
+ 	 rect.AC_CA_line_Voltage = R_AC_CA_line_Voltage;
+ 	 rect.Power_module_Ambient_temperature = R_Power_module_Ambient_temperature;
+ 	 rect. Power_module_status2 = R_Power_module_status2;
+ 	 rect. Power_module_status1 = R_Power_module_status1;
+ 	 rect. Power_module_status0 = R_Power_module_status0;
+ 	 rect. Inverter_Status2 = R_Inverter_Status2;
+ 	 rect. Inverter_Status1 = R_Inverter_Status1;
+ 	 rect. Inverter_Status0 = R_Inverter_Status0;
+ 	 rect.module_group_number = 50;
+ 	 rect.DC_max_output_voltage = R_DC_max_output_voltage;
+ 	 rect.DC_min_output_voltage = R_DC_min_output_voltage;
+ 	 rect.DC_max_output_current = R_DC_max_output_current;
+ 	 rect.DC_rated_output_power = R_DC_rated_output_power;
+ 	 rect.AC_A_phase_Voltage = R_AC_A_phase_Voltage;
+ 	 rect.AC_B_phase_Voltage = R_AC_B_phase_Voltage;
+ 	 rect.AC_C_phase_Voltage = R_AC_C_phase_Voltage;
+ 	 rect.AC_A_phase_current = R_AC_A_phase_current;
+ 	 rect.AC_B_phase_current = R_AC_B_phase_current;
+ 	 rect.AC_C_phase_current = R_AC_C_phase_current;
+ 	 rect.AC_frequency = R_AC_frequency;
+ 	 rect.Total_active_power = R_Total_active_power;
+ 	 rect.AC_A_phase_active_power = R_AC_A_phase_active_power;
+ 	 rect.AC_B_phase_active_power = R_AC_B_phase_active_power;
+ 	 rect.AC_C_phase_active_power = R_AC_C_phase_active_power;
+ 	 rect.Total_reactive_power = R_Total_reactive_power;
+ 	 rect.AC_A_phase_reactive_power = R_AC_A_phase_reactive_power;
+ 	 rect.AC_B_phase_reactive_power = R_AC_B_phase_reactive_power;
+ 	 rect.AC_C_phase_reactive_power = R_AC_C_phase_reactive_power;
+ 	 rect.Total_apparent_power = R_Total_apparent_power;
+ 	 rect.AC_A_phase_apparent_power = R_AC_A_phase_apparent_power;
+ 	 rect.AC_B_phase_apparent_power = R_AC_B_phase_apparent_power;
+ 	 rect.AC_C_phase_apparent_power = R_AC_C_phase_apparent_power;
+ 	 rect.PM_DC_high_voltage_side_voltage = R_PM_DC_high_voltage_side_voltage;
+ 	 rect.PM_DC_high_voltage_side_current = R_PM_DC_high_voltage_side_current;
+ 	 rect.end=74802003;
+
+     USART_WriteBlocking(DEMO_USART,(uint8_t *)&rect,sizeof(rect));
+
 }
 
 static void SwTimerCallback(TimerHandle_t xTimer)
 {
 
-	    send_all_cmd_queue();
+	     send_all_cmd_queue();
 
 }
 static void task_send_cmd(void *pvParameters)
@@ -364,6 +472,7 @@ static void task_send_cmd(void *pvParameters)
     uint8_t data[CAN_DATASIZE + 1];
     while (1)
     {
+        
         rect_id id;
 	    		    id.err=0;
 	    		    id.device=0x0B;
@@ -372,17 +481,16 @@ static void task_send_cmd(void *pvParameters)
 	    		    id.sa=0xF0;
         if (xQueueReceive(log_queue, data, portMAX_DELAY) != pdTRUE)
         {
-            PRINTF("Failed to receive queue.\r\n");
         }
         Send_can(&mcanHandle,data,id);
-        SDK_DelayAtLeastUs(10000,CLOCK_GetFreq(kCLOCK_CoreSysClk));
-        // rxFrame.size = CAN_DATASIZE;
-        //   rxXfer.frame = &rxFrame;
-        //   MCAN_TransferReceiveFifoNonBlocking(EXAMPLE_MCAN, 0, &mcanHandle, &rxXfer);
-        //   while (!rxComplete)
-        //   {
-        //   }
-        //   rxComplete = false;
+        SDK_DelayAtLeastUs(1000,CLOCK_GetFreq(kCLOCK_CoreSysClk));
+         rxFrame.size = CAN_DATASIZE;
+           rxXfer.frame = &rxFrame;
+           MCAN_TransferReceiveFifoNonBlocking(EXAMPLE_MCAN, 0, &mcanHandle, &rxXfer);
+           while (!rxComplete)
+           {
+           }
+           rxComplete = false;
     }
 }
 

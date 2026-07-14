@@ -28,5 +28,5 @@
 void Send_can(mcan_handle_t *mcanHandle,uint8_t tx_data[CAN_DATASIZE],rect_id id_rect);
 // void can_init(mcan_handle_t *mcanHandle,void (*mcan_callback)(CAN_Type *,mcan_handle_t *,status_t,uint32_t,void *));
 void data_process(uint8_t data[CAN_DATASIZE]);
-void send_all_cmd(mcan_handle_t *mcanHandle,rect_id id_rect);
+//void send_all_cmd(mcan_handle_t *mcanHandle,rect_id id_rect);
 #endif

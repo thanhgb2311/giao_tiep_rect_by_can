@@ -3,6 +3,7 @@
 #include "fsl_mcan.h"
 #include "board.h"
 #include "app.h"
+#include "fsl_usart.h"
 #include "stdlib.h"
 //volatile bool rxComplete = false;
  //volatile bool txComplete = false;
@@ -100,147 +101,18 @@ SDK_ALIGN(uint8_t msgRam[MSG_RAM_SIZE], 1U << CAN_MRBA_BA_SHIFT) = {1U};
 
 
 
-
-//void can_init(mcan_handle_t *mcanHandle,void (*mcan_callback)(CAN_Type *,mcan_handle_t *,status_t,uint32_t,void *))
-    //         {
-    //             mcan_memory_config_t memoryConfig          = {0};
-    //             mcan_frame_filter_config_t rxFilter        = {0};
-    //             mcan_std_filter_element_config_t stdFilter = {0};
-    //             mcan_config_t mcanConfig;
-
-    //         #if (defined(USE_EXT_FILTER) && USE_EXT_FILTER)
-    //             mcan_frame_filter_config_t extRxFilter     = {0};
-    //             mcan_ext_filter_element_config_t extFilter = {0};
-    //         #endif
-    //             mcan_rx_fifo_config_t rxFifo0    = {0};
-    //             mcan_tx_buffer_config_t txBuffer = {0};
-
-
-    //             uint8_t cnt        = 0;
-
-    //             /* Initialize board hardware. */            
-
-    //             /* Select mailbox ID. */
-
-    //                 // txIdentifier = 0x321U;
-    //                 //rxIdentifier = 0x123U;
-    //              /* Get MCAN module default Configuration. */
-    // /*
-    //  * mcanConfig.baudRate               = 500000U;
-    //  * mcanConfig.baudRateFD             = 2000000U;
-    //  * mcanConfig.enableCanfdNormal      = false;
-    //  * mcanConfig.enableCanfdSwitch      = false;
-    //  * mcanConfig.enableLoopBackInt      = false;
-    //  * mcanConfig.enableLoopBackExt      = false;
-    //  * mcanConfig.enableBusMon           = false;
-    //  */
-    //             MCAN_GetDefaultConfig(&mcanConfig);
-    //         #if (defined(USE_CANFD) && USE_CANFD)
-    //             /* Enable Bit Rate Switch to make baudRateD make sense.*/
-    //             mcanConfig.enableCanfdSwitch = true;
-    //         #endif
-
-    //         #if (defined(USE_IMPROVED_TIMING_CONFIG) && USE_IMPROVED_TIMING_CONFIG)
-    //             mcan_timing_config_t timing_config;
-    //             memset(&timing_config, 0, sizeof(timing_config));
-    //         #if (defined(USE_CANFD) && USE_CANFD)
-    //             if (MCAN_FDCalculateImprovedTimingValues(mcanConfig.baudRateA, mcanConfig.baudRateD, MCAN_CLK_FREQ, &timing_config))
-    //             {
-    //                 /* Update the improved timing configuration*/
-    //                 memcpy(&(mcanConfig.timingConfig), &timing_config, sizeof(mcan_timing_config_t));
-    //             }
-    //             else
-    //             {
-    //                 PRINTF("No found Improved Timing Configuration. Just used default configuration\r\n\r\n");
-    //             }
-    //         #else
-    //             if (MCAN_CalculateImprovedTimingValues(mcanConfig.baudRateA, MCAN_CLK_FREQ, &timing_config))
-    //             {
-    //                 /* Update the improved timing configuration*/
-    //                 memcpy(&(mcanConfig.timingConfig), &timing_config, sizeof(mcan_timing_config_t));
-    //             }
-    //             else
-    //             {
-    //                 PRINTF("No found Improved Timing Configuration. Just used default configuration\r\n\r\n");
-    //             }
-    //         #endif
-    //         #endif
-
-    //             MCAN_Init(EXAMPLE_MCAN, &mcanConfig, MCAN_CLK_FREQ);
-
-    //             memoryConfig.baseAddr = (uint32_t)msgRam;
-    //             /* STD filter config. */
-    //             rxFilter.address          = STD_FILTER_OFS;
-    //             rxFilter.idFormat         = kMCAN_FrameIDExtend;
-    //             rxFilter.listSize         = 1U;
-    //             rxFilter.nmFrame          = kMCAN_reject0;
-    //             rxFilter.remFrame         = kMCAN_rejectFrame;
-    //             memoryConfig.stdFilterCfg = &rxFilter;
-    //         #if (defined(USE_EXT_FILTER) && USE_EXT_FILTER)
-    //             /* EXT filter config. */
-    //             extRxFilter.address       = EXT_FILTER_OFS;
-    //             extRxFilter.idFormat      = kMCAN_FrameIDExtend;
-    //             extRxFilter.listSize      = 1U;
-    //             extRxFilter.nmFrame       = kMCAN_reject0;
-    //             extRxFilter.remFrame      = kMCAN_rejectFrame;
-    //             memoryConfig.extFilterCfg = &extRxFilter;
-    //         #endif
-    //             /* RX fifo0 config. */
-    //             rxFifo0.address       = RX_FIFO0_OFS;
-    //             rxFifo0.elementSize   = 1U;
-    //             rxFifo0.watermark     = 0;
-    //             rxFifo0.opmode        = kMCAN_FifoBlocking;
-    //             rxFifo0.datafieldSize = kMCAN_8ByteDatafield;
-    //         #if (defined(USE_CANFD) && USE_CANFD)
-    //             rxFifo0.datafieldSize = BYTES_IN_MB;
-    //         #endif
-    //             memoryConfig.rxFifo0Cfg = &rxFifo0;
-    //             /* TX buffer config. */
-    //             txBuffer.address       = TX_BUFFER_OFS;
-    //             txBuffer.dedicatedSize = 1U;
-    //             txBuffer.fqSize        = 0;
-    //             txBuffer.datafieldSize = kMCAN_8ByteDatafield;
-    //         #if (defined(USE_CANFD) && USE_CANFD)
-    //             txBuffer.datafieldSize = BYTES_IN_MB;
-    //         #endif
-    //             memoryConfig.txBufferCfg = &txBuffer;
-    //             /* Set Message RAM config and clear memory to avoid BEU/BEC error. */
-    //             memset((void *)msgRam, 0, MSG_RAM_SIZE * sizeof(uint8_t));
-    //             status_t status;
-
-    //             status = MCAN_SetMessageRamConfig(EXAMPLE_MCAN, &memoryConfig);
-    //             //if (kStatus_Success != MCAN_SetMessageRamConfig(EXAMPLE_MCAN, &memoryConfig))
-    //             if(status != kStatus_Success)
-    //             {
-    //                 PRINTF("MCAN Message RAM configuration failed, please check parameters!\r\n");
-    //                 while (1)
-    //                 {
-    //                 }
-                    
-    //             }
-
-    //             /* Filling Standard ID filter element with Classic filter mode, which only filter matching ID. */
-    //             stdFilter.sfec  = kMCAN_storeinFifo0;
-    //             stdFilter.sft   = kMCAN_classic;
-    //             stdFilter.sfid1 = 0x123u;
-    //             stdFilter.sfid2 = 0;
-    //             MCAN_SetSTDFilterElement(EXAMPLE_MCAN, &rxFilter, &stdFilter, 0);
-    //         #if (defined(USE_EXT_FILTER) && USE_EXT_FILTER)
-    //             /* Filling extended ID filter element with range filter (0x0 ~ 0x1FFFFFFF) mode, which make it actually accept all
-    //             * extended frame. */
-    //             extFilter.efec  = kMCAN_storeinFifo0;
-    //             extFilter.eft   = kMCAN_range;
-    //             extFilter.efid1 = 0;
-    //             extFilter.efid2 = 0x1FFFFFFFU;
-    //             MCAN_SetEXTFilterElement(EXAMPLE_MCAN, &extRxFilter, &extFilter, 0);
-    //         #endif
-
-    //             /* Create MCAN handle structure and set call back function. */
-    //             MCAN_TransferCreateHandle(EXAMPLE_MCAN, mcanHandle, mcan_callback, NULL);
-    //                 /* Config TX frame data. */
-                    
-
-//            }
+void memcpy32(uint32_t *b,uint8_t *a,uint8_t c){
+	*b =
+	    ((uint32_t)a[0] << 24) |
+	    ((uint32_t)a[1] << 16) |
+	    ((uint32_t)a[2] << 8 ) |
+	    ((uint32_t)a[3]);
+}
+void memcpy16(uint16_t *b,uint8_t *a,uint8_t c){
+	*b =
+	    ((uint32_t)a[0] << 8 ) |
+	    ((uint32_t)a[1]);
+}
 void Send_can(mcan_handle_t *mcanHandle,uint8_t tx_data[CAN_DATASIZE],rect_id id_rect)
 
 {
@@ -292,13 +164,13 @@ void data_process(uint8_t data[CAN_DATASIZE]){
             switch (data[1])
             {
             case 0x01:
-                memcpy(&R_System_DC_side_Voltag, &data[4], sizeof(uint32_t));
+                memcpy32(&R_System_DC_side_Voltag, &data[4], sizeof(uint32_t));
                 break;
             case 0x02:
-                memcpy(&R_System_DC_side_Total_Current, &data[4], sizeof(uint32_t));
+                memcpy32(&R_System_DC_side_Total_Current, &data[4], sizeof(uint32_t));
                 break;
             case 0x10:
-                memcpy(&R_System_Power_module_number, &data[6], sizeof(uint16_t));
+                memcpy16(&R_System_Power_module_number, &data[6], sizeof(uint16_t));
                 break;
             default:
                 break;
@@ -308,22 +180,22 @@ void data_process(uint8_t data[CAN_DATASIZE]){
             switch (data[1])
             {
             case 0x01:
-                memcpy(&R_Power_module_DC_side_Voltage , &data[4], sizeof(uint32_t));
+                memcpy32(&R_Power_module_DC_side_Voltage , &data[4], sizeof(uint32_t));
                 break;
             case 0x02:
-                memcpy(&R_Power_module_DC_side_current, &data[4], sizeof(uint32_t));
+                memcpy32(&R_Power_module_DC_side_current, &data[4], sizeof(uint32_t));
                 break;
             case 0x03:
-                memcpy(&R_AC_AB_line_Voltage, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_AB_line_Voltage, &data[4], sizeof(uint32_t));
                 break;
             case 0x04:
-                memcpy(&R_AC_BC_line_Voltage, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_BC_line_Voltage, &data[4], sizeof(uint32_t));
                 break;
             case 0x05:
-                memcpy(&R_AC_CA_line_Voltage, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_CA_line_Voltage, &data[4], sizeof(uint32_t));
                 break;
             case 0x06:
-                memcpy(&R_Power_module_Ambient_temperature, &data[4], sizeof(uint32_t));
+                memcpy32(&R_Power_module_Ambient_temperature, &data[4], sizeof(uint32_t));
                 break;
             case 0x10:
                 memcpy(&R_Power_module_status2, &data[5], sizeof(uint8_t));
@@ -336,19 +208,19 @@ void data_process(uint8_t data[CAN_DATASIZE]){
                 memcpy(&R_Inverter_Status0, &data[7], sizeof(uint8_t));
                 break;
             case 0x20:
-                memcpy(&R_module_group_number, &data[6], sizeof(uint16_t));
+                memcpy16(&R_module_group_number, &data[6], sizeof(uint16_t));
                 break;
             case 0x30:
-                memcpy(&R_DC_max_output_voltage, &data[4], sizeof(uint32_t));
+                memcpy32(&R_DC_max_output_voltage, &data[4], sizeof(uint32_t));
                 break;
             case 0x31:
-                memcpy(&R_DC_min_output_voltage, &data[4], sizeof(uint32_t));
+                memcpy32(&R_DC_min_output_voltage, &data[4], sizeof(uint32_t));
                 break;
             case 0x32:
-                memcpy(&R_DC_max_output_current, &data[4], sizeof(uint32_t));
+                memcpy32(&R_DC_max_output_current, &data[4], sizeof(uint32_t));
                 break;
             case 0x33:  
-                memcpy(&R_DC_rated_output_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_DC_rated_output_power, &data[4], sizeof(uint32_t));
                 break;
 
             default:
@@ -359,61 +231,61 @@ void data_process(uint8_t data[CAN_DATASIZE]){
         switch (data[1])
             {
             case 0x01:
-                memcpy(&R_AC_A_phase_Voltage , &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_A_phase_Voltage , &data[4], sizeof(uint32_t));
                 break;
             case 0x02:
-                memcpy(&R_AC_B_phase_Voltage, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_B_phase_Voltage, &data[4], sizeof(uint32_t));
                 break;
             case 0x03:
-                memcpy(&R_AC_C_phase_Voltage, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_C_phase_Voltage, &data[4], sizeof(uint32_t));
                 break;
             case 0x04:
-                memcpy(&R_AC_A_phase_current, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_A_phase_current, &data[4], sizeof(uint32_t));
                 break;
             case 0x05:
-                memcpy(&R_AC_B_phase_current, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_B_phase_current, &data[4], sizeof(uint32_t));
                 break;
             case 0x06:
-                memcpy(&R_AC_C_phase_current, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_C_phase_current, &data[4], sizeof(uint32_t));
                 break;
             case 0x07:
-                memcpy(&R_AC_frequency, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_frequency, &data[4], sizeof(uint32_t));
                 break;
             case 0x08:
-                memcpy(&R_Total_active_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_Total_active_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x09:
-                memcpy(&R_AC_A_phase_active_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_A_phase_active_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x0A:
-                memcpy(&R_AC_B_phase_active_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_B_phase_active_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x0B:
-                memcpy(&R_AC_C_phase_active_power , &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_C_phase_active_power , &data[4], sizeof(uint32_t));
                 break;
             case 0x0C:
-                memcpy(&R_Total_reactive_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_Total_reactive_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x0D:
-                memcpy(&R_AC_A_phase_reactive_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_A_phase_reactive_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x0E:
-                memcpy(&R_AC_B_phase_reactive_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_B_phase_reactive_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x0F:
-                memcpy(&R_AC_C_phase_reactive_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_C_phase_reactive_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x10:
-                memcpy(&R_Total_apparent_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_Total_apparent_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x11:
-                memcpy(&R_AC_A_phase_apparent_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_A_phase_apparent_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x12:
-                memcpy(&R_AC_B_phase_apparent_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_B_phase_apparent_power, &data[4], sizeof(uint32_t));
                 break;
             case 0x13:
-                memcpy(&R_AC_C_phase_apparent_power, &data[4], sizeof(uint32_t));
+                memcpy32(&R_AC_C_phase_apparent_power, &data[4], sizeof(uint32_t));
                 break;
             default:
                 break;
@@ -423,10 +295,10 @@ void data_process(uint8_t data[CAN_DATASIZE]){
         switch (data[1])
             {
             case 0x01:
-                memcpy(&R_PM_DC_high_voltage_side_voltage, &data[4], sizeof(uint32_t));
+                memcpy32(&R_PM_DC_high_voltage_side_voltage, &data[4], sizeof(uint32_t));
                 break;
             case 0x02:
-                memcpy(&R_PM_DC_high_voltage_side_current, &data[4], sizeof(uint32_t));
+                memcpy32(&R_PM_DC_high_voltage_side_current, &data[4], sizeof(uint32_t));
                 break;
             default:
                 break;

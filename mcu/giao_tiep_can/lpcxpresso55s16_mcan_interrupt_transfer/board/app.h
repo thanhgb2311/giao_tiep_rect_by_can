@@ -42,7 +42,11 @@
 #define STDID_OFFSET               (18U)
 #define MSG_RAM_BASE               0x04000000U
 /*${macro:end}*/
-
+#define DEMO_USART          USART0
+#define DEMO_USART_CLK_SRC  kCLOCK_Flexcomm0
+#define DEMO_USART_CLK_FREQ CLOCK_GetFlexCommClkFreq(0U)
+#define DEMO_USART_IRQHandler FLEXCOMM0_IRQHandler
+#define DEMO_USART_IRQn       FLEXCOMM0_IRQn
 
 extern uint32_t R_System_DC_side_Voltag;
 extern uint32_t R_System_DC_side_Total_Current;
@@ -99,6 +103,53 @@ typedef union _rect_id
 
     };
 } rect_id;
+
+typedef struct _rect_info
+{
+	uint32_t header;
+	 uint32_t System_DC_side_Voltag;
+	 uint32_t System_DC_side_Total_Current;
+	 uint16_t System_Power_module_number;
+	 uint32_t Power_module_DC_side_Voltage;
+	 uint32_t Power_module_DC_side_current;
+	 uint32_t AC_AB_line_Voltage;
+	 uint32_t AC_BC_line_Voltage;
+	 uint32_t AC_CA_line_Voltage;
+	 uint32_t Power_module_Ambient_temperature;
+	 uint8_t  Power_module_status2;
+	 uint8_t  Power_module_status1;
+	 uint8_t  Power_module_status0;
+	 uint8_t  Inverter_Status2;
+	 uint8_t  Inverter_Status1;
+	 uint8_t  Inverter_Status0;
+	 uint16_t module_group_number;
+	 uint32_t DC_max_output_voltage;
+	 uint32_t DC_min_output_voltage;
+	 uint32_t DC_max_output_current;
+	 uint32_t DC_rated_output_power;
+	 uint32_t AC_A_phase_Voltage;
+	 uint32_t AC_B_phase_Voltage;
+	 uint32_t AC_C_phase_Voltage;
+	 uint32_t AC_A_phase_current;
+	 uint32_t AC_B_phase_current;
+	 uint32_t AC_C_phase_current;
+	 uint32_t AC_frequency;
+	 uint32_t Total_active_power;
+	 uint32_t AC_A_phase_active_power;
+	 uint32_t AC_B_phase_active_power;
+	 uint32_t AC_C_phase_active_power;
+	 uint32_t Total_reactive_power;
+	 uint32_t AC_A_phase_reactive_power;
+	 uint32_t AC_B_phase_reactive_power;
+	 uint32_t AC_C_phase_reactive_power;
+	 uint32_t Total_apparent_power;
+	 uint32_t AC_A_phase_apparent_power;
+	 uint32_t AC_B_phase_apparent_power;
+	 uint32_t AC_C_phase_apparent_power;
+	 uint32_t PM_DC_high_voltage_side_voltage;
+	 uint32_t PM_DC_high_voltage_side_current;
+	 uint32_t end;
+}rect_info;
 /*******************************************************************************
  * Prototypes
  ******************************************************************************/

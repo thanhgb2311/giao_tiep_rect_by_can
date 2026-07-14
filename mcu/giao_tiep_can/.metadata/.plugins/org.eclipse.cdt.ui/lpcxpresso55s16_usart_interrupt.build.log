@@ -1,0 +1,11 @@
+18:07:58 **** Incremental Build of configuration Debug for project lpcxpresso55s16_usart_interrupt ****
+make -r -j8 all 
+make[1]: Nothing to be done for 'main-build'.
+Performing post-build steps
+arm-none-eabi-size "lpcxpresso55s16_usart_interrupt.axf"; # arm-none-eabi-objcopy -v -O binary "lpcxpresso55s16_usart_interrupt.axf" "lpcxpresso55s16_usart_interrupt.bin" ; # checksum -p LPC55S16 -d "lpcxpresso55s16_usart_interrupt.bin";
+   text	   data	    bss	    dec	    hex	filename
+  15128	    116	   8500	  23744	   5cc0	lpcxpresso55s16_usart_interrupt.axf
+ 
+
+18:07:59 Build Finished. 0 errors, 0 warnings. (took 264ms)
+

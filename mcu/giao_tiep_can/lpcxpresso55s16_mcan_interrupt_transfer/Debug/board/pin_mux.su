@@ -1,4 +1,4 @@
-D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\drivers/fsl_clock.h:987:20:CLOCK_EnableClock	24	static
-D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\drivers/fsl_iocon.h:184:22:IOCON_PinMuxSet	24	static
+D:\code\codeluutam\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\drivers/fsl_clock.h:987:20:CLOCK_EnableClock	24	static
+D:\code\codeluutam\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\drivers/fsl_iocon.h:184:22:IOCON_PinMuxSet	24	static
 ../board/pin_mux.c:30:6:BOARD_InitBootPins	8	static
 ../board/pin_mux.c:62:6:BOARD_InitPins	32	static
