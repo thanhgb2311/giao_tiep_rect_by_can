@@ -1,0 +1,11 @@
+D:\prj\c#\prj\prj\bin\Debug\prj.exe.config
+D:\prj\c#\prj\prj\bin\Debug\prj.exe
+D:\prj\c#\prj\prj\bin\Debug\prj.pdb
+D:\prj\c#\prj\prj\obj\Debug\prj.csproj.AssemblyReference.cache
+D:\prj\c#\prj\prj\obj\Debug\prj.Form1.resources
+D:\prj\c#\prj\prj\obj\Debug\prj.Form2.resources
+D:\prj\c#\prj\prj\obj\Debug\prj.Properties.Resources.resources
+D:\prj\c#\prj\prj\obj\Debug\prj.csproj.GenerateResource.cache
+D:\prj\c#\prj\prj\obj\Debug\prj.csproj.CoreCompileInputs.cache
+D:\prj\c#\prj\prj\obj\Debug\prj.exe
+D:\prj\c#\prj\prj\obj\Debug\prj.pdb

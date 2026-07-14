@@ -1,0 +1,2 @@
+../source/can.c:244:6:Send_can	72	static
+../source/can.c:288:6:data_process	16	static

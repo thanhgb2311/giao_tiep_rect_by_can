@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<section name="com.nxp.mcuxpresso.core.debug.ui.NXPExpressionInformationControlCreator$ExpressionInformationControl">
+		<item key="WIDTH" value="1110"/>
+		<item key="HEIGHT" value="551"/>
+		<item key="Sash.Weight.Tree" value="657"/>
+		<item key="Sash.Weight.Details" value="342"/>
+	</section>
+</section>

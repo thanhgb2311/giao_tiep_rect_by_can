@@ -1,0 +1,31 @@
+freertos/freertos-kernel/portable/GCC/ARM_CM33_NTZ/non_secure/portasm.o \
+ freertos/freertos-kernel/portable/GCC/ARM_CM33_NTZ/non_secure/portasm.d: \
+ ../freertos/freertos-kernel/portable/GCC/ARM_CM33_NTZ/non_secure/portasm.c \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\source\mcux_config.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\source\mcuxsdk_version.h \
+ ../freertos/freertos-kernel/portable/GCC/ARM_CM33_NTZ/non_secure/portasm.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/FreeRTOS.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel\template/FreeRTOSConfig.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\source/FreeRTOSConfig_Gen.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/projdefs.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/portable.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/deprecated_definitions.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel\portable\GCC\ARM_CM33_NTZ\non_secure/portmacro.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel\portable\GCC\ARM_CM33_NTZ\non_secure/portmacrocommon.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/mpu_wrappers.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/mpu_wrappers.h \
+ D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/mpu_syscall_numbers.h
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\source\mcux_config.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\source\mcuxsdk_version.h:
+../freertos/freertos-kernel/portable/GCC/ARM_CM33_NTZ/non_secure/portasm.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/FreeRTOS.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel\template/FreeRTOSConfig.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\source/FreeRTOSConfig_Gen.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/projdefs.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/portable.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/deprecated_definitions.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel\portable\GCC\ARM_CM33_NTZ\non_secure/portmacro.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel\portable\GCC\ARM_CM33_NTZ\non_secure/portmacrocommon.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/mpu_wrappers.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/mpu_wrappers.h:
+D:\prj\giao_tiep_can\lpcxpresso55s16_mcan_interrupt_transfer\freertos\freertos-kernel-upstream\include/mpu_syscall_numbers.h:
